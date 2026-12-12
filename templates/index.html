@@ -1,0 +1,157 @@
+{% extends "layout.html" %}
+{% block title %}Games{% endblock %}
+
+{% block content %}
+{% set sel = platforms | selectattr('platform_id', 'equalto', filters.platform_id) | first %}
+<section class="hero">
+    <h1>{{ sel.name ~ ' games' if sel else 'Find your next game' }}</h1>
+    <p>Search the catalogue, then filter by the console you own, genre or age rating.</p>
+</section>
+
+
+<nav class="console-chips" aria-label="Browse by console">
+    <a href="{{ url_for('index') }}" class="chip {% if not filters.platform_id %}active{% endif %}"
+       {% if not filters.platform_id %}aria-current="true"{% endif %}>All</a>
+    {% for p in platforms %}
+        {% set short, cls = badge(p.name) %}
+        <a href="{{ url_for('index', platform=p.platform_id) }}"
+           class="chip chip-{{ cls }} {% if filters.platform_id == p.platform_id %}active{% endif %}"
+           {% if filters.platform_id == p.platform_id %}aria-current="true"{% endif %}>
+            {{ short }} <span class="chip-count">{{ p.game_count }}</span>
+        </a>
+    {% endfor %}
+</nav>
+
+
+<form class="filters" method="get" action="{{ url_for('index') }}" role="search" id="filter-form">
+    <div class="field field-search">
+        <label for="search">Search title or developer</label>
+        <input type="search" id="search" name="search" value="{{ filters.search }}"
+               maxlength="50" placeholder="e.g. Mario, Rockstar" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="platform">Console</label>
+        <select id="platform" name="platform">
+            <option value="">Any console</option>
+            {% for p in platforms %}
+                <option value="{{ p.platform_id }}" {% if filters.platform_id == p.platform_id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="genre">Genre</label>
+        <select id="genre" name="genre">
+            <option value="">Any genre</option>
+            {% for g in genres %}
+                <option value="{{ g }}" {% if filters.genre == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="rating">Age rating up to</label>
+        <select id="rating" name="rating">
+            <option value="">Any rating</option>
+            {% for r in ratings %}
+                <option value="{{ r }}" {% if filters.max_rating == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <option value="title"     {% if filters.sort == 'title' %}selected{% endif %}>Title A–Z</option>
+            <option value="newest"    {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+            <option value="oldest"    {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+            <option value="platforms" {% if filters.sort == 'platforms' %}selected{% endif %}>Most consoles</option>
+        </select>
+    </div>
+
+    <div class="field field-check">
+        <input type="checkbox" id="multiplayer" name="multiplayer" value="1" {% if filters.multiplayer_only %}checked{% endif %}>
+        <label for="multiplayer">Multiplayer only</label>
+    </div>
+
+    <div class="field field-buttons">
+        <button type="submit" class="btn">Apply</button>
+        <a class="btn btn-ghost" href="{{ url_for('index') }}">Clear</a>
+    </div>
+</form>
+
+{% if errors %}
+<div class="alert" role="alert">
+    <ul>
+        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+
+<p class="result-count" aria-live="polite">
+    {% if total %}
+        Showing <strong>{{ (page - 1) * 24 + 1 }}–{{ (page - 1) * 24 + games | length }}</strong>
+        of <strong>{{ "{:,}".format(total) }}</strong> game{{ '' if total == 1 else 's' }}
+    {% else %}
+        Showing <strong>0</strong> games
+    {% endif %}
+</p>
+
+{% if games %}
+<ul class="game-grid">
+    {% for game in games %}
+    <li class="game-card">
+        <a href="{{ url_for('game_detail', game_id=game.game_id) }}" class="card-link">
+            <div class="card-art genre-{{ slug(game.genre) }}" aria-hidden="true">
+                <span>{{ game.title[:1] }}</span>
+                {% if game.image_url %}
+                    {# Box art loads from VGChartz. If it fails, onerror removes it and the letter tile shows. #}
+                    <img src="{{ game.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h2 class="card-title">{{ game.title }}</h2>
+                <p class="card-meta">{{ game.genre }} &middot; {{ game.release_year }}</p>
+                <p class="card-dev">{{ game.developer }}</p>
+            </div>
+        </a>
+        <div class="card-footer">
+            {% if game.age_rating %}
+                <span class="rating rating-{{ slug(game.age_rating) }}" title="ACB rating">{{ game.age_rating }}</span>
+            {% else %}
+                <span class="rating rating-none" title="Age rating not recorded">Not rated</span>
+            {% endif %}
+            {% if game.multiplayer %}<span class="tag">Multiplayer</span>{% endif %}
+        </div>
+        <ul class="badges" aria-label="Available on">
+            {% for name in game.platforms.split(', ') %}
+                {% set short, cls = badge(name) %}
+                <li class="badge badge-{{ cls }}" title="{{ name }}">{{ short }}</li>
+            {% endfor %}
+        </ul>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Results pages">
+    {% if page > 1 %}
+        <a class="btn btn-ghost" href="{{ url_for('index', page=1, **page_args) }}" aria-label="First page">&laquo;</a>
+        <a class="btn btn-ghost" href="{{ url_for('index', page=page - 1, **page_args) }}" rel="prev">&lsaquo; Previous</a>
+    {% endif %}
+    <span class="page-status">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+        <a class="btn" href="{{ url_for('index', page=page + 1, **page_args) }}" rel="next">Next &rsaquo;</a>
+        <a class="btn btn-ghost" href="{{ url_for('index', page=total_pages, **page_args) }}" aria-label="Last page">&raquo;</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+    <p>No games match those filters.</p>
+    <a class="btn" href="{{ url_for('index') }}">Show all games</a>
+</div>
+{% endif %}
+{% endblock %}

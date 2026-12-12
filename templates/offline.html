@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block title %}Offline{% endblock %}
+
+{% block content %}
+<section class="hero centred">
+    <h1>You're offline</h1>
+    <p>GameVault needs an internet connection to search the live database.
+       Pages you've already visited may still open from the cache.</p>
+    <p><a class="btn" href="{{ url_for('index') }}">Try again</a></p>
+</section>
+{% endblock %}

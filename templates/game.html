@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block title %}{{ game.title }}{% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ url_for('index') }}">&larr; Back to all games</a></p>
+
+<article class="detail">
+    <div class="detail-art genre-{{ slug(game.genre) }}">
+        <span aria-hidden="true">{{ game.title[:1] }}</span>
+        {% if game.image_url %}
+            <img src="{{ game.image_url }}" alt="Box art for {{ game.title }}" referrerpolicy="no-referrer" onerror="this.remove()">
+        {% endif %}
+    </div>
+
+    <div class="detail-body">
+        <h1>{{ game.title }}</h1>
+        <p class="detail-desc">{{ game.description or "No description recorded yet." }}</p>
+
+        <dl class="facts">
+            <div><dt>Genre</dt>
+                 <dd><a href="{{ url_for('index', genre=game.genre) }}">{{ game.genre }}</a></dd></div>
+            <div><dt>Developer</dt><dd>{{ game.developer }}</dd></div>
+            {% if game.publisher %}<div><dt>Publisher</dt><dd>{{ game.publisher }}</dd></div>{% endif %}
+            <div><dt>Released</dt><dd>{{ game.release_year }}</dd></div>
+            <div><dt>Age rating (ACB)</dt>
+                 <dd>{% if game.age_rating %}<span class="rating rating-{{ slug(game.age_rating) }}">{{ game.age_rating }}</span>{% else %}Not recorded{% endif %}</dd></div>
+            <div><dt>Multiplayer</dt>
+                 <dd>{% if game.multiplayer is none %}Unknown{% elif game.multiplayer %}Yes{% else %}No (single player){% endif %}</dd></div>
+        </dl>
+
+        <h2>Available on {{ platforms | length }} platform{{ '' if platforms | length == 1 else 's' }}</h2>
+        <ul class="platform-list">
+            {% for p in platforms %}
+                {% set short, cls = badge(p.name) %}
+                <li>
+                    <a class="platform-pill badge-{{ cls }}" href="{{ url_for('index', platform=p.platform_id) }}">
+                        {{ p.name }} <span class="sr-only">- see more games on this console</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="source-note">
+            {% if game.source == 'vgchartz' %}Data source: Video Game Sales 2024 dataset (VGChartz). Platforms listed up to early 2024.
+            {% else %}Data source: entered and checked by hand.{% endif %}
+            {% if game.image_url %}Box art: VGChartz.{% endif %}
+        </p>
+    </div>
+</article>
+{% endblock %}

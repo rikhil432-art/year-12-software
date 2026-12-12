@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block title %}Not found{% endblock %}
+
+{% block content %}
+<section class="hero centred">
+    <h1>Game over (404)</h1>
+    <p>We couldn't find that page or game.</p>
+    <p><a class="btn" href="{{ url_for('index') }}">Back to all games</a></p>
+</section>
+{% endblock %}

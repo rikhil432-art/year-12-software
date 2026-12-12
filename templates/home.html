@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% from "_devices.html" import device_svg %}
+{% block title %}Choose a console{% endblock %}
+
+{# The launcher is full-screen, so it has its own header and no footer #}
+{% block header %}
+<header class="launcher-top">
+    <a class="launcher-logo" href="{{ url_for('home') }}" aria-label="GameVault home">
+        <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="28" height="28">
+        <span>Game<strong>Vault</strong></span>
+    </a>
+    <div class="status" aria-label="Status">
+        <span id="net-status" class="net online">Online</span>
+        <time id="clock"></time>
+    </div>
+</header>
+{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="launcher" aria-labelledby="sel-name">
+    <p class="game-count" aria-live="polite"><strong id="sel-count">{{ "{:,}".format(total) }}</strong> Games</p>
+
+    {#
+      Every console is a normal link, so the page works without
+      JavaScript. launcher.js turns the row into a carousel:
+      arrow keys / swipe / click move the selection, Enter opens it.
+    #}
+    <ul class="carousel" id="carousel" aria-label="Consoles">
+        <li class="carousel-item maker-all">
+            <a href="{{ url_for('index') }}"
+               data-name="All Games" data-meta="Every console" data-count="{{ "{:,}".format(total) }}">
+                {{ device_svg('pad') }}
+                <span class="item-label">All Games</span>
+            </a>
+        </li>
+        {% for p in platforms %}
+        {% set short, cls = badge(p.name) %}
+        <li class="carousel-item maker-{{ cls }}">
+            <a href="{{ url_for('index', platform=p.platform_id) }}"
+               data-name="{{ p.name }}"
+               data-meta="{{ p.manufacturer }} · {{ p.platform_type }}{% if p.release_year %} · {{ p.release_year }}{% endif %}"
+               data-count="{{ "{:,}".format(p.game_count) }}">
+                {{ device_svg(device(p.name)) }}
+                <span class="item-label">{{ short }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="selected-info">
+        <h1 id="sel-name">All Games</h1>
+        <p id="sel-meta">Every console</p>
+    </div>
+</section>
+
+<nav class="hint-bar launcher-hints" aria-label="Controls">
+    <span class="hint-group">
+        <button type="button" data-move="-1" aria-label="Previous console"><kbd>&larr;</kbd></button>
+        <button type="button" data-move="1" aria-label="Next console"><kbd>&rarr;</kbd></button>
+        Move
+    </span>
+    <button type="button" data-choose><kbd>Enter</kbd> Choose</button>
+    <a href="{{ url_for('index') }}#search"><kbd>/</kbd> Search</a>
+</nav>
+
+<script src="{{ url_for('static', filename='js/launcher.js') }}"></script>
+{% endblock %}

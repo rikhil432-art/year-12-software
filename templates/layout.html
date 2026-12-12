@@ -1,0 +1,60 @@
+j<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="GameVault - search video games by console, genre and age rating.">
+    <title>{% block title %}GameVault{% endblock %} | GameVault</title>
+
+
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#14112b">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" type="image/png">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="page-{{ request.endpoint }}">
+   
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    {% block header %}
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="logo" href="{{ url_for('home') }}" aria-label="GameVault home">
+                <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="36" height="36">
+                <span>Game<strong>Vault</strong></span>
+            </a>
+            <nav aria-label="Main">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Consoles</a></li>
+                    <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Games</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    {% endblock %}
+
+    <main id="main" class="wrap" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="site-footer">
+        <div class="wrap">
+            <p>GameVault &middot; Year 12 Software Engineering AT1 PWA &middot; Data: hand-checked games + Video Game Sales 2024 dataset (VGChartz).</p>
+        </div>
+    </footer>
+
+    
+    <nav class="hint-bar" aria-label="Keyboard shortcuts">
+        <a href="{{ url_for('home') }}"><kbd>Esc</kbd> Consoles</a>
+        <a href="{{ url_for('index') }}#search"><kbd>/</kbd> Search</a>
+    </nav>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

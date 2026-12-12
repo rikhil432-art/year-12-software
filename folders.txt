@@ -1,0 +1,6 @@
+database
+static/css
+static/js
+static/icons
+templates
+working_documents
